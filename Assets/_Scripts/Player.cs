@@ -10,8 +10,6 @@ public class Player : MonoBehaviour
     [SerializeField]
     float speed = 3;
 
-    int walkIdx = Animator.StringToHash("Walk");
-
     void Start()
     {
     }
@@ -27,7 +25,10 @@ public class Player : MonoBehaviour
         else if (move.x > 0)
             transform.localScale = new(1, 1);
 
-        animator.SetBool(walkIdx, move != Vector2.zero);
+        if (move == Vector2.zero)
+            animator.Play(AnimeStateHash.IdleState);
+        else
+            animator.Play(AnimeStateHash.WalkState);
 
         transform.Translate(move * Time.deltaTime * speed);
     }

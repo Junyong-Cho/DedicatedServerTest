@@ -11,8 +11,10 @@ using UnityEngine;
 
 public class PlayerPositionSync : MonoBehaviour
 {
-    ClientSession session;
+    [SerializeField]
+    Animator animator;
 
+    ClientSession session;
     int playerId;
     static WaitForSeconds ping = new(0.05f);
 
@@ -50,10 +52,12 @@ public class PlayerPositionSync : MonoBehaviour
         
     }
 
-
     void OnDestroy()
     {
-        session?.Disconnect();
+        if (Application.isBatchMode)
+            return;
+
+        session.Disconnect();
     }
 
     IEnumerator GetPlayerId()
@@ -62,6 +66,7 @@ public class PlayerPositionSync : MonoBehaviour
             yield return ping;
 
         playerId = session.PlayerId;
+        Debug.Log($"PlayerId {playerId}");
 
         StartCoroutine(Syncronize());
     }
@@ -74,9 +79,18 @@ public class PlayerPositionSync : MonoBehaviour
             {
                 Id = PacketId.MovePacket2D,
                 PlayerId = playerId,
-                posX = transform.position.x,
-                posY = transform.position.y
+                PosX = transform.position.x,
+                PosY = transform.position.y,
             };
+
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+
+            if (state.shortNameHash == AnimeStateHash.IdleState)
+                movePacket.State = AnimeState.Idle;
+            else if (state.shortNameHash == AnimeStateHash.WalkState)
+                movePacket.State = AnimeState.Walk;
+            else
+                movePacket.State = AnimeState.Walk;
 
             ArraySegment<byte> segment = SendBufferHandler.Open(MovePacket2D.PacketSize);
 

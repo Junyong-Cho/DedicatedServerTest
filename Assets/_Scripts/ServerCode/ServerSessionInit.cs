@@ -2,23 +2,13 @@ using Packets;
 using ServerCore.Buffers;
 using ServerCore.Sessions;
 using System;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Net;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace ServerCode
 {
-    public class ServerSession : Session
+    public partial class ServerSession : Session
     {
-        static ServerSession[] globalSessions = new ServerSession[10000];
-        static ConcurrentStack<int> sessionIdxManager = new(Enumerable.Range(0, 10000));
-
-        EndPoint remote;
-
-        int idx;
-
         protected override void OnConnect()
         {
             remote = _socket.RemoteEndPoint;
@@ -56,12 +46,25 @@ namespace ServerCode
         {
             Debug.Log($"{remote} disconnected");
 
-            if (idx >= 0)
-            {
-                sessionIdxManager.Push(idx);
-                globalSessions[idx] = null;
-            }
+            if (idx == -1)
+                return;
 
+            AbortPacket packet = new()
+            {
+                Id = PacketId.AbortPacket,
+                PlayerId = idx
+            };
+
+            ArraySegment<byte> segment = SendBufferHandler.Open(AbortPacket.PacketSize);
+
+            MemoryMarshal.Write(segment, ref packet);
+
+            segment = SendBufferHandler.Close(AbortPacket.PacketSize);
+
+            BroadCast(segment, idx);
+
+            sessionIdxManager.Push(idx);
+            globalSessions[idx] = null;
             SessionPool<ServerSession>.Return(this);
         }
 
@@ -87,9 +90,19 @@ namespace ServerCode
 
                             processLen += MovePacket2D.PacketSize;
 
-                            Debug.Log($"{packet.PlayerId}: ({packet.posX}, {packet.posY})");
+                            //Debug.Log($"{packet.PlayerId}: ({packet.posX}, {packet.posY})");
+
+                            ArraySegment<byte> sendSeg = SendBufferHandler.Open(MovePacket2D.PacketSize);
+
+                            MemoryMarshal.Write(sendSeg, ref packet);
+
+                            sendSeg = SendBufferHandler.Close(MovePacket2D.PacketSize);
+
+                            BroadCast(sendSeg, packet.PlayerId);
                         }
                         break;
+                    default:
+                        return -1;
                 }
             }
         }

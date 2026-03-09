@@ -9,10 +9,14 @@ public class NetworkManager : MonoBehaviour
     public static NetworkManager Instance;
     volatile bool _shutdown = false;
 
-    
-
     void Awake()
     {
+        if(Instance!=null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
 
         string host = Dns.GetHostName();

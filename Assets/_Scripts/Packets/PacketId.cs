@@ -1,9 +1,10 @@
 ﻿namespace Packets
 {
-    enum PacketId : ushort
+    public enum PacketId : ushort
     {
         Packet,
         MovePacket2D,
-        InitPacket
+        InitPacket,
+        AbortPacket
     }
 }

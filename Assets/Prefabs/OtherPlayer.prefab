@@ -13,9 +13,9 @@ GameObject:
   - component: {fileID: 2890500821769499659}
   - component: {fileID: 7221227645888655477}
   - component: {fileID: 236688954226517207}
-  - component: {fileID: 6712920867982424574}
+  - component: {fileID: -1385472681940221614}
   m_Layer: 0
-  m_Name: Artist1
+  m_Name: OtherPlayer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -190,7 +190,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.88, y: 2.02}
   m_EdgeRadius: 0
---- !u!114 &6712920867982424574
+--- !u!114 &-1385472681940221614
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -199,9 +199,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3274147949710484175}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e62e9eb41f622c0449f75837874506f2, type: 3}
+  m_Script: {fileID: 11500000, guid: 3e52d60909ee7c24eacc812e0aa67cc0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Player
+  m_EditorClassIdentifier: Assembly-CSharp::OtherPlayer
   animator: {fileID: 2890500821769499659}
-  movement: {fileID: -1680190386980627800, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
-  speed: 3

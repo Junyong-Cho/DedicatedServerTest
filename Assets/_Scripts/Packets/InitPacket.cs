@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 namespace Packets
 {
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
-    struct InitPacket
+    public struct InitPacket
     {
         public PacketId Id;
         public int PlayerId;

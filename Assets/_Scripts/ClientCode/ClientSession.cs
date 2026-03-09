@@ -39,11 +39,42 @@ namespace ClientCode
                                 return processLen;
                             InitPacket packet = new(ref segment);
 
+                            processLen += InitPacket.PacketSize;
+
                             PlayerId = packet.PlayerId;
 
-                            Debug.Log($"플레이어 Id {PlayerId}");
+                            //Debug.Log($"플레이어 Id {PlayerId}");
                         }
                         break;
+                    case PacketId.MovePacket2D:
+                        {
+                            if (segment.Count < MovePacket2D.PacketSize)
+                                return processLen;
+
+                            MovePacket2D packet = new(ref segment);
+
+                            processLen += MovePacket2D.PacketSize;
+
+                            PlayerManager.Instance.PushMovePacket(packet);
+                        }
+                        break;
+                    case PacketId.AbortPacket:
+                        {
+                            Debug.Log("Abort Other");
+                            if (segment.Count < AbortPacket.PacketSize)
+                                return processLen;
+
+                            AbortPacket packet = new(ref segment);
+
+                            processLen += AbortPacket.PacketSize;
+
+                            PlayerManager.Instance.PushDisconnectPlayer(packet.PlayerId);
+
+                            Debug.Log($"{packet.PlayerId}");
+                        }
+                        break;
+                    default:
+                        return -1;
                 }
             }
         }
