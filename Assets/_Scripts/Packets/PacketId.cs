@@ -5,6 +5,8 @@
         Packet,
         MovePacket2D,
         InitPacket,
-        AbortPacket
+        AbortPacket,
+        AttackPacket,
+        DamagePacket
     }
 }

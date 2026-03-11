@@ -17,9 +17,8 @@ namespace Packets
     {
         public PacketId Id;
         public int PlayerId;
-        public float PosX;
-        public float PosY;
-        public AnimeState State;
+        public Vector2 Move;
+        //public AnimeState State;
 
         public MovePacket2D(ref ArraySegment<byte> segment)
         {

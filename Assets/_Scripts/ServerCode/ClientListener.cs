@@ -1,5 +1,6 @@
 ﻿using ServerCore.Sessions;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace ServerCode
     {
         Socket listener;
         int _argsCount;
+        bool _shutdown = false;
 
         public ClientListener(EndPoint endPoint)
         {
@@ -40,7 +42,7 @@ namespace ServerCode
 
         void RegisterAccp(SocketAsyncEventArgs args)
         {
-            while (true)
+            while (_shutdown == false)
             {
                 args.AcceptSocket = null;
 
@@ -75,6 +77,17 @@ namespace ServerCode
                 return;
 
             RegisterAccp(args);
+        }
+
+        public void Stop()
+        {
+            if (_shutdown == false)
+            {
+                _shutdown = true;
+                listener.Close();
+                listener.Dispose();
+                listener = null;
+            }
         }
     }
 }

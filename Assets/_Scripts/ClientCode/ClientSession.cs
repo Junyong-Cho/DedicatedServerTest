@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace ClientCode
 {
-    class ClientSession : Session
+    public class ClientSession : Session
     {
         public int PlayerId { get; private set; } = -1;
-        public bool IsSending => _isSending;
+        //public bool IsSending => _isSending;
 
         protected override void OnConnect()
         {
@@ -17,18 +17,15 @@ namespace ClientCode
 
         protected override void OnDisconnect()
         {
-            
+            NetworkManager.Instance.RequestShutdown();
         }
 
         protected override int OnRecv(ArraySegment<byte> segment)
         {
             int processLen = 0;
 
-            while (true)
+            while (segment.Count >= 2)
             {
-                if (segment.Count < 2)
-                    return processLen;
-
                 PacketId id = (PacketId)BitConverter.ToUInt16(segment);
 
                 switch (id)
@@ -37,13 +34,14 @@ namespace ClientCode
                         {
                             if (segment.Count < InitPacket.PacketSize)
                                 return processLen;
+
                             InitPacket packet = new(ref segment);
 
                             processLen += InitPacket.PacketSize;
 
                             PlayerId = packet.PlayerId;
 
-                            //Debug.Log($"플레이어 Id {PlayerId}");
+                            Debug.Log($"Get PlayerId : {PlayerId}");
                         }
                         break;
                     case PacketId.MovePacket2D:
@@ -55,12 +53,35 @@ namespace ClientCode
 
                             processLen += MovePacket2D.PacketSize;
 
-                            PlayerManager.Instance.PushMovePacket(packet);
+                            ClientPlayersManager.Instance.PushMove(packet.PlayerId, packet.Move);
+                        }
+                        break;
+                    case PacketId.AttackPacket:
+                        {
+                            if (segment.Count < AttackPacket.PacketSize)
+                                return processLen;
+
+                            AttackPacket packet = new(ref segment);
+
+                            processLen += AttackPacket.PacketSize;
+
+                            ClientPlayersManager.Instance.PushAttack(packet.PlayerId);
+                        }
+                        break;
+                    case PacketId.DamagePacket:
+                        {
+                            if (segment.Count < DamagePacket.PacketSize)
+                                return processLen;
+
+                            DamagePacket packet = new(ref segment);
+
+                            processLen += DamagePacket.PacketSize;
+
+                            ClientPlayersManager.Instance.PushDamage(packet.PlayerId);
                         }
                         break;
                     case PacketId.AbortPacket:
                         {
-                            Debug.Log("Abort Other");
                             if (segment.Count < AbortPacket.PacketSize)
                                 return processLen;
 
@@ -68,15 +89,13 @@ namespace ClientCode
 
                             processLen += AbortPacket.PacketSize;
 
-                            PlayerManager.Instance.PushDisconnectPlayer(packet.PlayerId);
-
-                            Debug.Log($"{packet.PlayerId}");
+                            ClientPlayersManager.Instance.PushDestroy(packet.PlayerId);
                         }
                         break;
-                    default:
-                        return -1;
                 }
             }
+
+            return processLen;
         }
 
         protected override void OnSend(int numOfBytes)
