@@ -12,7 +12,6 @@ public class NetworkManager : MonoBehaviour
 
     public ClientSession Session { get; private set; }
     ClientListener listener;
-    static WaitForSeconds ping = new(0.05f);
 
     void Awake()
     {
@@ -25,7 +24,8 @@ public class NetworkManager : MonoBehaviour
         Instance = this;
 
         string host = Dns.GetHostName();
-        
+        //string host = "LOQ_of_catch";
+
         IPAddress ip = Dns.GetHostAddresses(host).First(addr =>
         addr.AddressFamily == AddressFamily.InterNetwork &&
         addr != IPAddress.Loopback);
@@ -51,6 +51,7 @@ public class NetworkManager : MonoBehaviour
         //    Session.Start(socket);
         //}
 
+
 #if UNITY_EDITOR
         listener = new(endPoint);
         listener.Start();
@@ -75,7 +76,7 @@ public class NetworkManager : MonoBehaviour
     void OnApplicationQuit()
     {
 #if UNITY_EDITOR
-        listener.Stop();
+        listener.Quit("Server Down");
 #endif
     }
 
